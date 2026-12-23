@@ -89,19 +89,24 @@ Industrial engineering's original responses are kept. The wording differs only w
 | Fault | Difference from the v4-based version | v6 basis |
 |-------|--------------------------------------|----------|
 | 2 | "Purge-rate adjustment" became a review of analyzers and xmv_6 | Section 5, Fault 2: do not prescribe a new purge setting from this analysis alone |
-| 6 | "Stop line" is written as "consider line stop" throughout | Section 5, closing note: checks must not be used as automatic control commands |
+| 6 (and rule R1) | "Stop line" became "consider line stop"; "engage safety systems" became "review safety system status" | Section 5, closing note: checks must not be used as automatic control commands |
+| 1 | "Isolate off-spec output" became "consider isolating off-spec output" | Same closing note |
+| 14 | "Dispatch maintenance immediately" became a proposal to inspect the cooling valve first | Same closing note |
+| All | The LLM gives causes and diagnostic checks only; operating responses are for human review | Section 8: diagnostic checks only, not operating commands |
 | 7 | "Self-recovers" removed; residual variability is also tracked | Section 5, Fault 7: early transient with residual variance, not complete recovery |
 | 13 | Review of catalyst condition and feed purity added before the planned replacement | Section 5, Fault 13, diagnostic checks |
 
-The responses for Faults 1, 4, 8, 11, 12 and 14 are the original ones. For Faults 4, 12 and 14, sensor facts from the validation data were added next to them.
+The responses for Faults 4, 8, 11 and 12 are the original ones. For Faults 1 and 14 only the wording above changed. For Faults 4, 12 and 14, sensor facts from the validation data were added next to them.
 
 ## 7. Open Points for Team Review
 
 These points cannot be settled from the team's material alone, so the documents were left as they are.
 
 1. **Safe range for Availability.** v6 gives a normal range but no operating limit. If the team agrees on a limit, Availability should be recalculated with it.
-2. **Faults 12 and 13.** The fixed-value state that v6 describes for Fault 6 also appears in 8 and 3 of 50 runs. v6 does not mention this. The chemical engineering member should confirm what it means before severity or rules are reconsidered.
+2. **Faults 12 and 13.** The fixed-value state that v6 describes for Fault 6 also appears in 8 and 3 of 50 runs. In all 500 runs of the testing data it appears in 99 runs for Fault 12 and 46 for Fault 13 (500 for Fault 6), each time with reactor pressure at about 3000 kPa. v6 does not mention this. The bottleneck document says the reactor can keep running under Fault 12, which depends on this answer. The chemical engineering member should confirm what it means before severity or rules are reconsidered.
 3. **Fault 1.** Product G composition did not fall. Whether "downgrade quality management" should stay needs a decision.
 4. **Fault 7.** The expected impact is "almost none", but pressure is outside the normal range 16.8% of the time.
 5. **Faults 8, 11, 12 and 14.** The expected Performance drop was not observed in product flow.
 6. **Faults 12 and 14.** Two assumptions behind the responses are not confirmed by the data: queue buildup before the stripper (Fault 12) and lower load suppressing the oscillation (Fault 14).
+7. **Severity and OEE order.** Fault 13 is Medium with an OEE of 30.3%, while Fault 14 is High with 100.0%. The maintenance ranking needs an agreed basis.
+8. **Bottleneck definition.** The bottleneck document treats accumulation as direct evidence, but no lasting accumulation was found (Section 5). The mapping rests on sensor instability.

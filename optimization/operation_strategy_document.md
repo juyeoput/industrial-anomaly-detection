@@ -35,7 +35,9 @@ Chemical Engineering            Industrial Engineering   <- this document
 ```
 
 Two downstream uses:
-1. Feeds the LLM prompt so the AI outputs *cause + operational action*.
+1. Background for the LLM explanation. The LLM gives the likely cause and diagnostic
+   checks only, not operating commands (v6 Section 8). The operating responses below are
+   scenarios for people to review, not LLM output.
 2. Provides the basis for the dashboard KPI panel (each fault's OEE impact).
 
 ---
@@ -45,9 +47,9 @@ Two downstream uses:
 All fault responses are classified by three rules, decided by the combination
 of Severity and Persistence.
 
-| Rule | Condition | Default operating policy | Reason |
+| Rule | Condition | Proposed response (for human review) | Reason |
 |------|-----------|--------------------------|--------|
-| **R1. Immediate stop** | Critical + runaway/safety threat | Stop line, engage safety systems | Safety over production. Stop even at high loss |
+| **R1. Immediate stop** | Critical + runaway/safety threat | Consider line stop, review safety system status | Safety over production, even at high loss |
 | **R2. Monitor only** | Early transient; mean returns to near normal and residual variability stays small | No action, monitor + log | Overreaction (needless stop) costs more |
 | **R3. Slow / adjust** | Persistent but not dangerous | Slow down / rebalance load + raise maintenance priority | Full stop is excessive. Keep producing while responding |
 
@@ -93,17 +95,19 @@ Computed with `kpi_oee.py` on the team testing data, using the same 50 runs and 
 The v6 normal range is the range seen in normal data, not an operating limit. Low Availability
 therefore means unstable pressure, not stopped production.
 
+Energy-related changes are in `energy_summary.md`.
+
 ---
 
 ## 4. Fault Operation Strategy Table (Core)
 
-| Fault | Fault description | Affected unit | Severity | Persistence | Rule | Expected OEE impact | Operation strategy (IE) |
+| Fault | Fault description | Affected unit | Severity | Persistence | Rule | Expected OEE impact | Proposed operation strategy (IE, for human review) |
 |-------|-------------------|---------------|----------|-------------|------|------------|-------------------------|
-| **6** | A feed loss, reactor pressure rises about 10% and then freezes at an abnormal value | Reactor (Feed) | Critical | Persistent | **R1** | Availability crash | **Consider immediate line stop.** Engage pressure safety systems. A feed line and xmv_3 must be cleared before restart. Rebuild production schedule |
-| **1** | A/C feed ratio breakdown, byproduct may rise (hypothesis; product composition not yet tested) | Reactor (Feed) | High | Persistent | R3 | Quality drop (hypothesis) | **Keep producing but downgrade quality management.** Isolate off-spec output, raise priority on A/C ratio controller maintenance |
+| **6** | A feed loss, reactor pressure rises about 10% and then freezes at an abnormal value | Reactor (Feed) | Critical | Persistent | **R1** | Availability crash | **Consider immediate line stop.** Review pressure safety system status. Check the A feed line and xmv_3 before any restart. Rebuild production schedule |
+| **1** | A/C feed ratio breakdown, byproduct may rise (hypothesis; product composition not yet tested) | Reactor (Feed) | High | Persistent | R3 | Quality drop (hypothesis) | **Keep producing but downgrade quality management.** Consider isolating off-spec output, raise priority on A/C ratio controller maintenance |
 | **8** | A/B/C simultaneous variation, sustained oscillation | Reactor (Feed) | High | Persistent | R3 | Quality + Performance drop | **Slow-rate operation.** Compound feed problem, lower throughput until stable. Check feed supply quality, inspect mixing system |
 | **12** | Separator cooling disturbance, separator temperature and pressure unstable | Separator (Cooling) | High | Persistent | R3 | Performance drop (hypothesis) | **Reduce separator load.** Prepare for downstream stripper queue buildup (hypothesis; separator level xmeas_12 stays near normal so far). Raise priority on separator cooling (xmv_11) maintenance |
-| **14** | Reactor cooling valve sticking, temperature oscillation | Reactor (Cooling) | High | Persistent | R3 | Performance drop (hypothesis) | **Slow-rate operation + top maintenance priority.** Temperature control unstable (standard deviation about 13x normal, mean near normal); lower load to suppress oscillation (hypothesis). Dispatch maintenance to cooling valve (xmv_10) immediately |
+| **14** | Reactor cooling valve sticking, temperature oscillation | Reactor (Cooling) | High | Persistent | R3 | Performance drop (hypothesis) | **Slow-rate operation + top maintenance priority.** Temperature control unstable (standard deviation about 13x normal, mean near normal); lower load to suppress oscillation (hypothesis). Propose the cooling valve (xmv_10) as the first inspection item |
 | **2** | B composition change; early composition response that largely fades | Reactor (Feed) | Medium | Persistent (slow) | R3 | Availability 92.9%, Performance and Quality about 100% (measured) | **Continue normal operation, planned maintenance.** Not urgent. Review feed and purge composition analyzers and xmv_6 behavior at the next maintenance cycle |
 | **4** | Cooling water temp rise (step), controller compensating | Reactor (Cooling) | Medium | Persistent | R3 | Minor (compensated) | **Increased monitoring + planned maintenance.** Controller is holding: xmv_10 opens about 9% wider (roughly 41% to 45% open). Add cooling tower check to planned maintenance, watch for compensation margin exhaustion |
 | **11** | Cooling water temp irregular, temperature wandering | Reactor (Cooling) | Medium | Persistent | R3 | Performance small drop | **Increased monitoring.** Control still tracking but unstable. Add cooling water supply/pump check to planned maintenance |
@@ -115,7 +119,7 @@ therefore means unstable pressure, not stopped production.
 ## 5. Strategy Summary (Grouped by Rule)
 
 **R1 — Immediate stop (1 fault)**
-- Fault 6: the only Critical. Reactor pressure rises to an abnormal frozen state -> consider line stop + safety systems
+- Fault 6: the only Critical. Reactor pressure rises to an abnormal frozen state -> consider line stop + review safety system status
 
 **R2 — Monitor only (1 fault)**
 - Fault 7: the only early-transient fault. Mean effect fades but residual variability remains, so monitor + log
