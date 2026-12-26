@@ -6,7 +6,7 @@ A web service that watches 52 process sensors, raises an alarm when the plant dr
 
 The site replays simulation recordings from the Tennessee Eastman Process (TEP) dataset. It is not connected to a real plant. Recordings cover normal operation and 17 fault types; faults 3, 9 and 15 are not included because they are not detected.
 
-<img width="3354" height="1751" alt="monitor" src="https://github.com/user-attachments/assets/1239aaf1-f0af-4899-981a-44ff1de0dfd7" />
+<img width="3351" height="1762" alt="monitor" src="https://github.com/user-attachments/assets/19b70d7e-221e-4a92-afac-7ea69f3b01a5" />
 
 ## Results
 
@@ -44,7 +44,7 @@ The model runs in its own service. A new model can replace the current one witho
 | Model server | Python, FastAPI, NumPy |
 | Database | PostgreSQL 18 |
 | Experiments | PyTorch, scikit-learn, pandas |
-| Infrastructure | Docker Compose, Nginx, AWS EC2 |
+| Infrastructure | Docker Compose, Nginx, Caddy (HTTPS), AWS EC2 |
 
 ## Model
 
@@ -93,7 +93,7 @@ The acceptance criterion was fixed in advance: higher recall than PCA on the sel
 | AE 768 | 82.0% | 0.69 | 89.9% | 95.5% |
 | **PCA 95% (default)** | 81.5% | **0.52** | 77.7% | 88.8% |
 
-Neither autoencoder met the criterion. Their advantage on faults 10 and 16 makes them the leading candidate for the next model version, so AE 512 can also be selected on the site.
+Neither autoencoder met the criterion, so PCA stays the default. AE 512 raises slightly more false alarms than PCA (0.58 vs 0.52 per day), but it is better on fault 10 (84.7% vs 77.7%) and fault 16 (92.4% vs 88.8%). It can be selected on the site.
 
 ## Earlier baselines and compression
 
