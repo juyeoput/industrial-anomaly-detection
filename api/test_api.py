@@ -1,7 +1,4 @@
-"""API tests with a tiny synthetic model, so no TEP data is needed.
-
-Run from the repository root: python -m pytest api
-"""
+# uses a small fake model, no TEP data needed
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
