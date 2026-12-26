@@ -12,9 +12,6 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 public class ScoreController {
 
-    // 20 rows for one score, +2 because an alarm needs 3 scores in a row
-    private static final int ROWS_NEEDED = 22;
-
     private final RecordingStore store;
     private final ModelClient modelClient;
 
@@ -31,10 +28,9 @@ public class ScoreController {
         if (recording == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "no such recording");
         }
-        if (sample < ROWS_NEEDED || sample > recording.rows().size()) {
+        if (sample < Recording.ROWS_NEEDED || sample > recording.rows().size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "sample out of range");
         }
-        var rows = recording.rows().subList(sample - ROWS_NEEDED, sample);
-        return modelClient.score(new ScoreRequest(recording.sensors(), rows));
+        return modelClient.score(new ScoreRequest(recording.sensors(), recording.rowsUpTo(sample)));
     }
 }
