@@ -6,6 +6,8 @@ A web service that watches 52 process sensors, raises an alarm when the plant dr
 
 The site replays simulation recordings from the Tennessee Eastman Process (TEP) dataset. It is not connected to a real plant.
 
+<img width="3354" height="1751" alt="monitor" src="https://github.com/user-attachments/assets/1239aaf1-f0af-4899-981a-44ff1de0dfd7" />
+
 ## Results
 
 Test data: all 20 fault types, 90 runs each, plus 500 fault-free runs.
@@ -28,14 +30,7 @@ Recall is the share of faulty samples (3 minutes each) during which the alarm is
 - Stores the alarm history in a database
 
 ## Architecture
-
-```mermaid
-flowchart LR
-    U[Browser] --> W[Nginx + React]
-    W -->|/api| B[Spring Boot]
-    B -->|score request| M[FastAPI model server]
-    B --> D[(PostgreSQL)]
-```
+<img width="2400" height="600" alt="architecture" src="https://github.com/user-attachments/assets/6040fd71-7200-4135-9be0-f0cfb7f71ebc" />
 
 The model runs in its own service. A new model can replace the current one without changes to the backend or the UI, as long as the scoring API stays the same.
 
