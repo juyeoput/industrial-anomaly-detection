@@ -4,7 +4,7 @@ A web service that watches 52 process sensors, raises an alarm when the plant dr
 
 **Live site:** https://monitor.juyeoplee.com — choose a recording and press *Start replay*.
 
-The site replays simulation recordings from the Tennessee Eastman Process (TEP) dataset. It is not connected to a real plant.
+The site replays simulation recordings from the Tennessee Eastman Process (TEP) dataset. It is not connected to a real plant. Recordings cover normal operation and 17 fault types; faults 3, 9 and 15 are not included because they are not detected.
 
 <img width="3354" height="1751" alt="monitor" src="https://github.com/user-attachments/assets/1239aaf1-f0af-4899-981a-44ff1de0dfd7" />
 

@@ -19,7 +19,22 @@ const XMV = [
 export const RECORDINGS: Record<string, string> = {
   normal: 'Normal operation',
   fault1: 'Fault 1 · A/C feed ratio',
+  fault2: 'Fault 2 · B composition',
+  fault4: 'Fault 4 · Reactor cooling water temp',
+  fault5: 'Fault 5 · Condenser cooling water temp',
   fault6: 'Fault 6 · A feed loss',
+  fault7: 'Fault 7 · C header pressure loss',
+  fault8: 'Fault 8 · Feed composition variation',
+  fault10: 'Fault 10 · C feed temp variation',
+  fault11: 'Fault 11 · Reactor cooling water variation',
+  fault12: 'Fault 12 · Condenser cooling water variation',
+  fault13: 'Fault 13 · Reaction kinetics drift',
+  fault14: 'Fault 14 · Reactor cooling water valve',
+  fault16: 'Fault 16 · Unknown disturbance',
+  fault17: 'Fault 17 · Unknown disturbance',
+  fault18: 'Fault 18 · Unknown disturbance',
+  fault19: 'Fault 19 · Unknown disturbance',
+  fault20: 'Fault 20 · Unknown disturbance',
 }
 
 export const MODELS: Record<string, string> = {
