@@ -2,7 +2,7 @@
 
 A web service that watches 52 process sensors, raises an alarm when the plant drifts from normal operation, and shows which sensors to check first.
 
-**Live site:** http://18.119.253.81 — choose a recording and press *Start replay*.
+**Live site:** https://monitor.juyeoplee.com — choose a recording and press *Start replay*.
 
 The site replays simulation recordings from the Tennessee Eastman Process (TEP) dataset. It is not connected to a real plant.
 
