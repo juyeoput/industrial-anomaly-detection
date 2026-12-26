@@ -29,3 +29,6 @@ venv/
 
 *.onnx
 *.onnx.data
+
+# demo recordings
+!backend/src/main/resources/recordings/*.csv
