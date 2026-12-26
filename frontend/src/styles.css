@@ -42,4 +42,5 @@ td { padding: 12px 12px 12px 0; border-bottom: 1px solid #e5e7eb; }
 .muted { color: #4b5563; }
 .person { flex: 1 1 300px; }
 .person h3 { margin: 0; }
+.work { margin: 0; padding-left: 18px; line-height: 1.6; }
 .avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #111827; color: #fff; font-weight: 600; }
