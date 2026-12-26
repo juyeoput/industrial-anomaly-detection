@@ -22,6 +22,11 @@ export const RECORDINGS: Record<string, string> = {
   fault6: 'Fault 6 · A feed loss',
 }
 
+export const MODELS: Record<string, string> = {
+  pca: 'PCA',
+  ae: 'Autoencoder',
+}
+
 export function sensorName(id: string) {
   const [kind, number] = id.split('_')
   return (kind === 'xmeas' ? XMEAS : XMV)[Number(number) - 1] ?? id

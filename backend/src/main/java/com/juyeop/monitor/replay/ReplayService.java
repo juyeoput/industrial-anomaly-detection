@@ -30,6 +30,7 @@ public class ReplayService {
     private final AlarmRepository alarms;
 
     private String name;
+    private String model;
     private Recording recording;
     private boolean running;
     private int sample;
@@ -42,15 +43,16 @@ public class ReplayService {
         this.alarms = alarms;
     }
 
-    public synchronized void start(String name, Recording recording) {
+    public synchronized void start(String name, String model, Recording recording) {
         this.name = name;
+        this.model = model;
         this.recording = recording;
         this.sample = Recording.ROWS_NEEDED - 1;
         this.alarm = null;
         this.latest = null;
         history.clear();
         this.running = true;
-        log.info("replay started: {}", name);
+        log.info("replay started: {} ({})", name, model);
     }
 
     public synchronized void stop() {
@@ -59,7 +61,7 @@ public class ReplayService {
 
     public synchronized ReplayStatus status() {
         Integer alarmSince = alarm == null ? null : alarm.getStartSample();
-        return new ReplayStatus(name, running, sample, alarmSince, latest, List.copyOf(history));
+        return new ReplayStatus(name, model, running, sample, alarmSince, latest, List.copyOf(history));
     }
 
     // moves one sample forward (= 3 minutes of plant time)
@@ -69,12 +71,12 @@ public class ReplayService {
             return;
         }
         int next = sample + 1;
-        latest = modelClient.score(new ScoreRequest(recording.sensors(), recording.rowsUpTo(next)));
+        latest = modelClient.score(new ScoreRequest(model, recording.sensors(), recording.rowsUpTo(next)));
         sample = next;   // only after the call worked, so a failed call is retried
         history.add(latest.scores().get(latest.scores().size() - 1));
 
         if (latest.alarm() && alarm == null) {
-            alarm = alarms.save(new Alarm(name, sample, describe(latest)));
+            alarm = alarms.save(new Alarm(name, model, sample, describe(latest)));
             log.info("ALARM at sample {}, check {}", sample, alarm.getTopSensors());
         } else if (!latest.alarm() && alarm != null) {
             alarm.clear(sample);

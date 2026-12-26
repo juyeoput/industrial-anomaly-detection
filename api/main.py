@@ -1,7 +1,7 @@
 import os
 import sys
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal, Literal
 
 import numpy as np
 from fastapi import FastAPI, HTTPException
@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "model"))
+from window_ae import WindowAE  # noqa: E402
+from window_ae import WindowAE  # noqa: E402
 from window_pca import CONSECUTIVE, WINDOW, WindowPCA  # noqa: E402
 
 MAX_READINGS = 2000  # upper limit per request
@@ -16,6 +18,8 @@ Value = Annotated[float, Field(allow_inf_nan=False)]
 
 
 class ScoreRequest(BaseModel):
+    model: Literal["pca", "ae"] = "pca"
+    model: Literal["pca", "ae"] = "pca"
     sensors: list[str]            # column names of the readings
     readings: list[list[Value]] = Field(max_length=MAX_READINGS)  # oldest first, 3 min apart
 
@@ -32,8 +36,11 @@ class ScoreResponse(BaseModel):
     top_sensors: list[SensorShare]
 
 
-def create_app(model_path=None):
-    model = WindowPCA.load(model_path or os.getenv("MODEL_PATH", ROOT / "model" / "window_pca.npz"))
+def create_app(model_path=None, ae_path=None):
+    models = {
+        "pca": WindowPCA.load(model_path or os.getenv("MODEL_PATH", ROOT / "model" / "window_pca.npz")),
+        "ae": WindowAE.load(ae_path or os.getenv("AE_MODEL_PATH", ROOT / "model" / "window_ae.npz")),
+    }
     app = FastAPI(title="Anomaly detection model server")
 
     @app.get("/health")
@@ -42,11 +49,13 @@ def create_app(model_path=None):
 
     @app.get("/model")
     def info():
+        model = models["pca"]  # both models expect the same sensors and window
         return {"sensors": model.sensors, "window": WINDOW,
                 "consecutive": CONSECUTIVE, "threshold": model.threshold}
 
     @app.post("/score", response_model=ScoreResponse)
     def score(request: ScoreRequest):
+        model = models[request.model]
         if sorted(request.sensors) != sorted(model.sensors):
             raise HTTPException(422, f"expected exactly these sensors: {model.sensors}")
         if len(request.readings) < WINDOW:

@@ -6,6 +6,7 @@ import java.util.List;
 
 // what the screen needs to know about the current replay
 public record ReplayStatus(String recording,
+                           String model,
                            boolean running,
                            int sample,
                            Integer alarmSince,

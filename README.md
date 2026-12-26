@@ -25,6 +25,7 @@ Recall is the share of faulty samples (3 minutes each) during which the alarm is
 
 - Replays a recording as a live sensor stream
 - Plots the anomaly score against the alarm threshold
+- Switches between the PCA model and an autoencoder, to compare them on the same recording
 - Raises an alarm after 3 consecutive readings above the threshold
 - Lists the 3 sensors that deviate most (where to look first, not a root-cause diagnosis)
 - Stores the alarm history in a database
@@ -47,7 +48,7 @@ The model runs in its own service. A new model can replace the current one witho
 
 ## Model
 
-The deployed detector is a **windowed PCA** model. The last 20 readings (1 hour) of all 52 sensors form a 1,040-value vector. PCA fitted on normal operation keeps 95% of the variance (462 components), and the reconstruction error is the anomaly score.
+The default detector is a **windowed PCA** model. The last 20 readings (1 hour) of all 52 sensors form a 1,040-value vector. PCA fitted on normal operation keeps 95% of the variance (462 components), and the reconstruction error is the anomaly score.
 
 **Why this model**
 
@@ -90,9 +91,9 @@ The acceptance criterion was fixed in advance: higher recall than PCA on the sel
 | --- | ---: | ---: | ---: | ---: |
 | AE 512 | 82.1% | 0.58 | 84.7% | 92.4% |
 | AE 768 | 82.0% | 0.69 | 89.9% | 95.5% |
-| **PCA 95% (deployed)** | 81.5% | **0.52** | 77.7% | 88.8% |
+| **PCA 95% (default)** | 81.5% | **0.52** | 77.7% | 88.8% |
 
-Neither autoencoder met the criterion. Their advantage on faults 10 and 16 makes them the leading candidate for the next model version.
+Neither autoencoder met the criterion. Their advantage on faults 10 and 16 makes them the leading candidate for the next model version, so AE 512 can also be selected on the site.
 
 ## Earlier baselines and compression
 
@@ -132,13 +133,14 @@ cd industrial-anomaly-detection
 docker compose up --build -d
 ```
 
-Open http://localhost:3000. The trained model (`model/window_pca.npz`) is included.
+Open http://localhost:3000. The trained models (`model/window_pca.npz`, `model/window_ae.npz`) are included.
 
 To retrain, download the [TEP dataset](https://www.kaggle.com/datasets/averkij/tennessee-eastman-process-simulation-dataset), place the four CSV files in `data/`, then:
 
 ```bash
 pip install -r requirements.txt
 python model/train_window_pca.py
+python model/train_window_ae.py
 ```
 
 ## Repository

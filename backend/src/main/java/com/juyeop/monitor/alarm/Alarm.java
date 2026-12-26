@@ -16,6 +16,7 @@ public class Alarm {
     private Long id;
 
     private String recording;
+    private String model;          // empty for alarms saved before the model could be chosen
     private int startSample;
     private Integer endSample;     // null if it never cleared
     private String topSensors;     // e.g. "xmv_3 44%, xmeas_1 39%"
@@ -24,8 +25,9 @@ public class Alarm {
     protected Alarm() {
     }
 
-    public Alarm(String recording, int startSample, String topSensors) {
+    public Alarm(String recording, String model, int startSample, String topSensors) {
         this.recording = recording;
+        this.model = model;
         this.startSample = startSample;
         this.topSensors = topSensors;
         this.createdAt = Instant.now();
@@ -41,6 +43,10 @@ public class Alarm {
 
     public String getRecording() {
         return recording;
+    }
+
+    public String getModel() {
+        return model;
     }
 
     public int getStartSample() {

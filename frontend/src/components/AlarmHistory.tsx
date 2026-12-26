@@ -1,5 +1,5 @@
 import type { Alarm, ReplayStatus } from '../api'
-import { RECORDINGS, duration, plantTime, sensorName } from '../sensors'
+import { MODELS, RECORDINGS, duration, plantTime, sensorName } from '../sensors'
 
 export default function AlarmHistory({ alarms, status }: { alarms: Alarm[]; status: ReplayStatus | null }) {
   return (
@@ -8,7 +8,7 @@ export default function AlarmHistory({ alarms, status }: { alarms: Alarm[]; stat
       <div className="scroll">
         <table>
           <thead>
-            <tr><th>Logged</th><th>Recording</th><th>Plant time</th><th>Top sensor</th><th>Duration</th><th>Status</th></tr>
+            <tr><th>Logged</th><th>Recording</th><th>Model</th><th>Plant time</th><th>Top sensor</th><th>Duration</th><th>Status</th></tr>
           </thead>
           <tbody>
             {alarms.map((a, i) => {
@@ -19,6 +19,7 @@ export default function AlarmHistory({ alarms, status }: { alarms: Alarm[]; stat
                 <tr key={a.id}>
                   <td>{new Date(a.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
                   <td>{RECORDINGS[a.recording] ?? a.recording}</td>
+                  <td>{MODELS[a.model ?? 'pca']}</td>
                   <td className="mono">{plantTime(a.startSample)}</td>
                   <td>{sensorName(a.topSensors.split(' ')[0])}</td>
                   <td>{end === null ? '–' : duration(end - a.startSample)}</td>
@@ -28,7 +29,7 @@ export default function AlarmHistory({ alarms, status }: { alarms: Alarm[]; stat
                 </tr>
               )
             })}
-            {alarms.length === 0 && <tr><td colSpan={6} className="muted">No alarms yet.</td></tr>}
+            {alarms.length === 0 && <tr><td colSpan={7} className="muted">No alarms yet.</td></tr>}
           </tbody>
         </table>
       </div>

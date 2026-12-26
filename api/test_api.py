@@ -4,7 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import create_app          # also puts model/ on the import path
-from window_pca import WindowPCA
+from window_ae import WindowAE
+from window_pca import WINDOW, WindowPCA
 
 SENSORS = ["a", "b", "c"]
 
@@ -15,13 +16,23 @@ def normal_run(seed, length=200):
     return np.stack([base, 2 * base, -base], axis=1) + 0.1 * rng.standard_normal((length, 3))
 
 
+def fake_autoencoder():
+    # untrained weights, only used to check that the right model is picked
+    rng = np.random.default_rng(0)
+    sizes = [len(SENSORS) * WINDOW, 8, 4, 8, len(SENSORS) * WINDOW]
+    weights = [rng.standard_normal((out, inp)).astype(np.float32) * 0.1 for inp, out in zip(sizes, sizes[1:])]
+    biases = [np.zeros(out, dtype=np.float32) for out in sizes[1:]]
+    return WindowAE(SENSORS, np.zeros(3), np.ones(3), weights, biases, threshold=123.0)
+
+
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
     model = WindowPCA.fit([normal_run(i) for i in range(5)], SENSORS)
     model.threshold = float(model.score(normal_run(10)).max()) * 1.5
-    path = tmp_path_factory.mktemp("model") / "model.npz"
-    model.save(path)
-    return TestClient(create_app(path))
+    folder = tmp_path_factory.mktemp("model")
+    model.save(folder / "pca.npz")
+    fake_autoencoder().save(folder / "ae.npz")
+    return TestClient(create_app(folder / "pca.npz", folder / "ae.npz"))
 
 
 def post(client, readings, sensors=SENSORS):
@@ -53,3 +64,10 @@ def test_bad_input_is_rejected(client):
     assert post(client, normal_run(23, 19)).status_code == 422
     assert post(client, normal_run(23, 22), ["a", "b", "x"]).status_code == 422
     assert post(client, normal_run(23, 22)[:, :2]).status_code == 422
+
+
+def test_model_can_be_selected(client):
+    body = {"sensors": SENSORS, "readings": normal_run(24, 22).tolist()}
+    assert client.post("/score", json={**body, "model": "ae"}).json()["threshold"] == 123.0
+    assert client.post("/score", json=body).json()["threshold"] != 123.0
+    assert client.post("/score", json={**body, "model": "xyz"}).status_code == 422

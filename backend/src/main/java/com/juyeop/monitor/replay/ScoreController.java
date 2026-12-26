@@ -31,6 +31,6 @@ public class ScoreController {
         if (sample < Recording.ROWS_NEEDED || sample > recording.rows().size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "sample out of range");
         }
-        return modelClient.score(new ScoreRequest(recording.sensors(), recording.rowsUpTo(sample)));
+        return modelClient.score(new ScoreRequest("pca", recording.sensors(), recording.rowsUpTo(sample)));
     }
 }
