@@ -12,7 +12,7 @@ export default function App() {
       <header>
         <div>
           <div className="title">Process Anomaly Monitor</div>
-          <div className="subtitle">Tennessee Eastman Process · replay demo</div>
+          <div className="subtitle">Tennessee Eastman Process · simulation data</div>
         </div>
         <nav>
           {TABS.map((name) => (
