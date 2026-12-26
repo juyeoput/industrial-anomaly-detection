@@ -1,0 +1,5 @@
+# the api image only needs these two folders
+*
+!api
+!model
+**/__pycache__
