@@ -12,6 +12,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -33,6 +35,7 @@ public class ReplayService {
     private int sample;
     private Alarm alarm;          // null while there is no alarm
     private ScoreResult latest;
+    private final List<Double> history = new ArrayList<>();   // for the chart
 
     public ReplayService(ModelClient modelClient, AlarmRepository alarms) {
         this.modelClient = modelClient;
@@ -45,6 +48,7 @@ public class ReplayService {
         this.sample = Recording.ROWS_NEEDED - 1;
         this.alarm = null;
         this.latest = null;
+        history.clear();
         this.running = true;
         log.info("replay started: {}", name);
     }
@@ -55,7 +59,7 @@ public class ReplayService {
 
     public synchronized ReplayStatus status() {
         Integer alarmSince = alarm == null ? null : alarm.getStartSample();
-        return new ReplayStatus(name, running, sample, alarmSince, latest);
+        return new ReplayStatus(name, running, sample, alarmSince, latest, List.copyOf(history));
     }
 
     // moves one sample forward (= 3 minutes of plant time)
@@ -67,6 +71,7 @@ public class ReplayService {
         int next = sample + 1;
         latest = modelClient.score(new ScoreRequest(recording.sensors(), recording.rowsUpTo(next)));
         sample = next;   // only after the call worked, so a failed call is retried
+        history.add(latest.scores().get(latest.scores().size() - 1));
 
         if (latest.alarm() && alarm == null) {
             alarm = alarms.save(new Alarm(name, sample, describe(latest)));
