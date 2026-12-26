@@ -1,5 +1,7 @@
 package com.juyeop.monitor.replay;
 
+import com.juyeop.monitor.alarm.Alarm;
+import com.juyeop.monitor.alarm.AlarmRepository;
 import com.juyeop.monitor.model.ModelClient;
 import com.juyeop.monitor.model.ScoreRequest;
 import com.juyeop.monitor.model.ScoreResult;
@@ -9,6 +11,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+
+import java.util.stream.Collectors;
 
 @Service
 public class ReplayService {
@@ -21,23 +25,25 @@ public class ReplayService {
     private static final Logger log = LoggerFactory.getLogger(ReplayService.class);
 
     private final ModelClient modelClient;
+    private final AlarmRepository alarms;
 
     private String name;
     private Recording recording;
     private boolean running;
     private int sample;
-    private Integer alarmSince;   // null while there is no alarm
+    private Alarm alarm;          // null while there is no alarm
     private ScoreResult latest;
 
-    public ReplayService(ModelClient modelClient) {
+    public ReplayService(ModelClient modelClient, AlarmRepository alarms) {
         this.modelClient = modelClient;
+        this.alarms = alarms;
     }
 
     public synchronized void start(String name, Recording recording) {
         this.name = name;
         this.recording = recording;
         this.sample = Recording.ROWS_NEEDED - 1;
-        this.alarmSince = null;
+        this.alarm = null;
         this.latest = null;
         this.running = true;
         log.info("replay started: {}", name);
@@ -48,6 +54,7 @@ public class ReplayService {
     }
 
     public synchronized ReplayStatus status() {
+        Integer alarmSince = alarm == null ? null : alarm.getStartSample();
         return new ReplayStatus(name, running, sample, alarmSince, latest);
     }
 
@@ -61,17 +68,25 @@ public class ReplayService {
         latest = modelClient.score(new ScoreRequest(recording.sensors(), recording.rowsUpTo(next)));
         sample = next;   // only after the call worked, so a failed call is retried
 
-        if (latest.alarm() && alarmSince == null) {
-            alarmSince = sample;
-            log.info("ALARM at sample {}, check {}", sample, latest.topSensors());
-        } else if (!latest.alarm() && alarmSince != null) {
-            log.info("alarm cleared at sample {} (started at {})", sample, alarmSince);
-            alarmSince = null;
+        if (latest.alarm() && alarm == null) {
+            alarm = alarms.save(new Alarm(name, sample, describe(latest)));
+            log.info("ALARM at sample {}, check {}", sample, alarm.getTopSensors());
+        } else if (!latest.alarm() && alarm != null) {
+            alarm.clear(sample);
+            alarms.save(alarm);
+            log.info("alarm cleared at sample {}", sample);
+            alarm = null;
         }
 
         if (sample >= recording.rows().size()) {
             running = false;
             log.info("replay finished: {}", name);
         }
+    }
+
+    private String describe(ScoreResult result) {
+        return result.topSensors().stream()
+                .map(s -> s.name() + " " + Math.round(s.share() * 100) + "%")
+                .collect(Collectors.joining(", "));
     }
 }
