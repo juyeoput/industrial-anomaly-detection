@@ -1,4 +1,4 @@
-"""Refresh the quantitative tables in fault_scenario_document_v6.md.
+"""Refresh the quantitative tables in fault_scenario_document_v7.md.
 
 The reviewed narrative stays in the Markdown template. This script reads the
 latest run-level CSV outputs and replaces only the two auto-generated evidence
@@ -14,7 +14,7 @@ import pandas as pd
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_DOCUMENT = SCRIPT_DIR / "fault_scenario_document_v6.md"
+DEFAULT_DOCUMENT = SCRIPT_DIR / "fault_scenario_document_v7.md"
 DEFAULT_PROCESS_CSV = SCRIPT_DIR / "fault_run_level_validation.csv"
 DEFAULT_COMPOSITION_CSV = (
     SCRIPT_DIR / "fault2_composition_multi_run_summary.csv"
@@ -46,7 +46,7 @@ COMPOSITION_COLUMNS = {
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Refresh the auto-generated tables in the TEP v6 document."
+        description="Refresh the auto-generated tables in the TEP v7 document."
     )
     parser.add_argument(
         "--document",
@@ -138,7 +138,7 @@ def render_process_table(dataframe: pd.DataFrame) -> str:
 
     lines = [
         PROCESS_START,
-        "| Fault | Main observed evidence | v6 interpretation |",
+        "| Fault | Main observed evidence | v7 interpretation |",
         "|-------|------------------------|-------------------|",
         (
             "| 1 | xmeas_1 persistent mean "
@@ -171,7 +171,7 @@ def render_process_table(dataframe: pd.DataFrame) -> str:
             f"{signed(f7_early['pct_change_avg'], 2)}% with std ratio "
             f"{f7_early['std_ratio_avg']:.1f}; late mean approaches zero but "
             f"std ratio remains {f7_late['std_ratio_avg']:.2f} | "
-            "Early transient plus residual variability |"
+            "Early transient, then valve compensation (xmv_4, Section 5) |"
         ),
         (
             "| 8 | Mean direction varies by run; persistent std ratios are "
