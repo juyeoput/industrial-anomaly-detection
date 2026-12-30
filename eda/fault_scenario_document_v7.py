@@ -171,7 +171,7 @@ def render_process_table(dataframe: pd.DataFrame) -> str:
             f"{signed(f7_early['pct_change_avg'], 2)}% with std ratio "
             f"{f7_early['std_ratio_avg']:.1f}; late mean approaches zero but "
             f"std ratio remains {f7_late['std_ratio_avg']:.2f} | "
-            "Early transient plus residual variability |"
+            "Early transient, then valve compensation (xmv_4, Section 5) |"
         ),
         (
             "| 8 | Mean direction varies by run; persistent std ratios are "

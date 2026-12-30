@@ -170,7 +170,7 @@ p-value alone must not determine sensor selection.
 | 2 | xmeas_1 +12.3%; xmeas_4 +2.85%; xmeas_7 response fades | Process variables respond, but composition features improve diagnosis |
 | 4 | xmv_10 persistent mean +9.15%, normalized effect 6.9; reactor temperature and pressure remain near normal | Compensating controller action creates a clear valve mean shift |
 | 6 | xmeas_1 -99.9%; xmeas_7 +10.0%; several late signals become fixed or zero-variance | Strong feed-loss/saturated-state pattern; fixed values are abnormal, not recovery |
-| 7 | xmeas_4 early mean -0.74% with std ratio 7.3; late mean approaches zero but std ratio remains 1.53 | Early transient plus residual variability |
+| 7 | xmeas_4 early mean -0.74% with std ratio 7.3; late mean approaches zero but std ratio remains 1.53 | Early transient, then valve compensation (xmv_4, Section 5) |
 | 8 | Mean direction varies by run; persistent std ratios are 6.0 for xmeas_1, 4.6 for xmeas_4, and 7.5 for xmeas_7 | Variance-dominant multivariable pattern |
 | 11 | xmeas_9 std ratio 4.3 and xmv_10 6.5; mean effects are small or inconsistent | Variance/irregular oscillation pattern |
 | 12 | xmeas_11, xmeas_13, and xmeas_22 std ratios are 10.0, 11.6, and 6.3 | Separator-side mixed response, dominated by variability |
@@ -208,7 +208,7 @@ never be affected.
 | 2 | B composition change | Feed | xmeas_30, xmeas_24, xmeas_35; xmeas_1, xmeas_4 | Early composition variability followed by a late purge-composition mean response | Time-windowed composition + process mean | Medium |
 | 4 | Reactor CW inlet temperature step | Cooling | xmv_10 | Persistent compensating valve opening while reactor state remains controlled | Mean shift in manipulated variable | Medium |
 | 6 | A feed loss | Feed | xmeas_1, xmeas_7 | Near-total A-flow loss followed by an abnormal saturated/fixed state | Mean shift + state constraint | Critical |
-| 7 | C feed pressure disturbance | Feed | xmeas_4, xmeas_7 | Strong initial transient; mean fades while some excess variability remains | Early-window + variance | Medium |
+| 7 | C feed pressure disturbance | Feed | xmv_4, xmeas_4, xmeas_7 | Strong initial transient; flow returns to normal while the A/C feed valve stays open | Early-window + mean shift in manipulated variable | Medium |
 | 8 | A/B/C composition change | Feed | xmeas_1, xmeas_4, xmeas_7 | Run-dependent means with persistent multivariable variability | Variance dominant | High |
 | 11 | Reactor CW inlet temperature random variation | Cooling | xmeas_9, xmv_10 | Small mean effect with persistent irregular variability | Variance/oscillation | Medium |
 | 12 | Condenser CW inlet temperature random variation | Cooling | xmeas_11, xmeas_13, xmeas_22 | Separator-side mean and variance response, dominated by variability | Mixed, variance dominant | High |
@@ -256,9 +256,10 @@ plant hazard classification.
 ### Fault 7 — C Feed Pressure Disturbance
 - **Root cause**: C component supply pressure fluctuates
 - **First signal**: xmeas_4 drops sharply then overshoots; xmeas_7 oscillates sharply
-- **Persistence**: The mean response is concentrated in the early window and fades, but late variability remains above normal on some sensors. Treat it as an early transient with a residual variance signature, not complete recovery.
+- **Persistence**: xmeas_4 returns to its normal mean in the late window, but xmv_4 stays about 25% above normal (76.6% against 61.3% open) in all 50 sampled runs. The controller holds the flow by opening the valve, so the fault is compensated, not cleared.
+- **Related pattern**: Fault 4 is compensated in the same way through xmv_10
 - **Severity**: Medium
-- **Diagnostic checks**: Review the C-feed pressure regulator and check whether the transient recurs
+- **Diagnostic checks**: Review the C-feed supply pressure and regulator, and the remaining opening margin of xmv_4
 
 ### Fault 8 — A/B/C Composition Simultaneous Change
 - **Root cause**: Multiple feed components change composition around the same time
@@ -276,8 +277,8 @@ plant hazard classification.
 
 ### Fault 12 — Condenser Cooling Water Inlet Temperature (Random Variation)
 - **Root cause (per TEP documentation)**: Random variation in condenser cooling water inlet temperature; our EDA observed downstream effects on the separator (temperature/pressure oscillation), not the mechanism directly
-- **Observed evidence**: xmeas_11, xmeas_13, and xmeas_22 show large variability increases; xmeas_11 tends to decrease late while xmeas_13 tends to increase
-- **Key difference from Fault 14**: Fault 12 is seen mainly in separator sensors, Fault 14 in reactor cooling-side sensors. The Fault 12 response of xmeas_9 and xmeas_21 has not been validated at run level (see Section 10)
+- **Observed evidence**: xmeas_11, xmeas_13, and xmeas_22 show large variability increases; much of the late mean change (xmeas_11 -0.92%, xmeas_13 +1.23%) comes from 8 of the 50 runs that end in a fixed state; without them it is -0.28% and +0.25%, while the std ratios stay near 9 to 10
+- **Key difference from Fault 14**: Fault 12 is seen mainly in separator sensors, Fault 14 in reactor cooling-side sensors. Fault 12 also reaches the reactor cooling side: in the late window xmeas_21 and xmeas_9 have std ratios of 6.9 and 2.3, above 1 in all 50 runs. The mean reactor temperature stays at 120.4 deg C
 - **Severity**: High
 - **Diagnostic checks**: Review xmv_11 and the condenser cooling circuit
 
@@ -310,6 +311,7 @@ variables before an ablation study.
 | xmeas_1, xmeas_4 | 1, 2, 6 | Raw scaled value, rolling mean, change from baseline |
 | xmv_10 | 4, 11 | Rolling mean for Fault 4; rolling std and temporal features for Fault 11 |
 | xmeas_4, xmeas_7 | 7 | Short early windows plus rolling std; avoid full-window mean alone |
+| xmv_4 | 7 | Rolling mean; persistent increase after the early transient |
 | xmeas_1, xmeas_4, xmeas_7 | 8 | Multivariable rolling std/covariance or sequence representation |
 | xmeas_9, xmv_10 | 11 | Rolling std, range, frequency or sequence features |
 | xmeas_11, xmeas_13, xmeas_22 | 12 | Rolling mean and std, with separator-side grouping |
@@ -329,7 +331,7 @@ multi-run validation.
 
 - **Persistent mean dominant**: Faults 1, 4, and 6.
 - **Composition and time-window dependent**: Fault 2.
-- **Early transient with residual variance**: Fault 7.
+- **Early transient, then persistent valve compensation**: Fault 7 (xmv_4).
 - **Variance dominant**: Faults 8, 11, and 14.
 - **Mixed mean and variance**: Faults 12 and 13.
 
@@ -339,15 +341,16 @@ multi-run validation.
 11 has a much stronger variability response in xmv_10 and xmeas_9.
 
 **Fault 12 vs Fault 14**: Fault 12 is centered on separator variables
-(xmeas_11, xmeas_13, xmeas_22). Fault 14 is centered on reactor cooling-side
+(xmeas_11, xmeas_13, xmeas_22), with a weaker effect on the reactor cooling
+side. Fault 14 is centered on reactor cooling-side
 variables (xmeas_9, xmeas_21).
 
 **Fault 1 vs Fault 6**: Both produce large xmeas_1 changes, but in opposite
 directions. Fault 1 raises xmeas_1 by roughly 203%; Fault 6 reduces it by
 roughly 99.9%.
 
-**Fault 7 vs Fault 8**: Fault 7 has a concentrated early transient and a
-smaller residual variability response. Fault 8 maintains strong
+**Fault 7 vs Fault 8**: Fault 7 has a concentrated early transient, a
+smaller residual variability response, and a persistent xmv_4 mean increase. Fault 8 maintains strong
 multivariable variability over the late window.
 
 ---
@@ -450,6 +453,8 @@ the associated control-loop trends under approved operating procedures.
 
 - `fault_run_level_validation.csv`: matched-window process results across 50
   sampled runs.
+- `fault7_12_check.csv`: added v7 checks of xmv_4 for Fault 7 and of xmeas_9 and
+  xmeas_21 for Fault 12, using the same 50 runs and windows.
 - `fault2_composition_multi_run_summary.csv`: Fault 2 composition results
   across 10 sampled runs.
 - The run-1 graph files: visual examples for explanation and QA.
@@ -471,29 +476,25 @@ the associated control-loop trends under approved operating procedures.
 - Fault labels describe the simulator scenarios. Real-plant diagnosis would
   require instrumentation checks, process context, and site procedures.
 
-### Pending checks
+### Pending check
 
-These points are not yet confirmed across the 50 sampled runs. The conclusions
-above have not been changed because of them.
-
-- **Fault 6 fixed state**: in the bundled recording (run 46), reactor pressure
-  ends at exactly 3000 kPa and stays there. This may be a simulator shutdown
-  rather than sensor saturation. To be confirmed against Downs and Vogel (1993).
-  The same fixed state was found in some Fault 12 and Fault 13 runs
-  (`optimization/verification_report_v6.md`, Section 7).
-- **Fault 7**: in run 46, xmv_4 stays open (about 77% against 61% normal) in the
-  late window although xmeas_4 returns to normal. xmv_4 was not part of the
-  50-run validation.
-- **Fault 12**: in run 46, xmeas_21 is about 7 times more variable than normal in
-  the late window, so the disturbance may reach the reactor.
+- **Fixed state**: Fault 6 ends in a fixed state, and so do 8 of the 50 sampled
+  Fault 12 runs. In the bundled Fault 6 recording (run 46), reactor pressure ends
+  at exactly 3000 kPa. This may be a simulator shutdown rather than sensor
+  saturation. To be confirmed against Downs and Vogel (1993). See also
+  `optimization/verification_report_v6.md`, Section 7.
 
 ### Version change from v6 to v7
 
-v7 corrects process-description errors only. Reactants D and E are gases, the
-byproduct reaction 3D -> 2F was missing, and Fault 12 and xmv_11 refer to the
-condenser cooling water, not the separator. An untested statement about reactor
-sensors in Fault 12 was removed, and pending checks were listed. Section numbers,
-measured values, normal ranges, key sensors, and severity levels are unchanged.
+- **Process description corrected**: reactants D and E are gases, the byproduct
+  reaction 3D -> 2F was missing, and Fault 12 and xmv_11 refer to the condenser
+  cooling water, not the separator.
+- **Fault 7 revised**: xmv_4 was added as a key sensor. The flow recovers only
+  because the valve stays open, so the fault is compensated, not transient.
+- **Fault 12 revised**: v6 stated that the reactor sensors stay close to normal.
+  The 50-run check shows increased variability in xmeas_21 and xmeas_9.
+- **Unchanged**: section numbers, previously reported values, normal ranges, and
+  severity levels.
 
 ### Version change from v5 to v6
 
